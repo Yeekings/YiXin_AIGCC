@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 - 星辰AIGC</title>
+    <!-- 引入Tailwind CSS简化样式开发 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            /* 自定义工具类 */
+            .bg-gradient-overlay {
+                background: linear-gradient(to bottom, rgba(20, 20, 40, 0.3), rgba(20, 20, 60, 0.9));
+            }
+            .animate-slow-zoom {
+                animation: slowZoom 20s ease-in-out infinite alternate;
+            }
+            @keyframes slowZoom {
+                0% { transform: scale(1); }
+                100% { transform: scale(1.1); }
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+            }
+            .animate-pulse-slow {
+                animation: pulseSlow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            @keyframes pulseSlow {
+                0%, 100% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.8;
+                }
+            }
+            .animate-gradient-shift {
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            @keyframes gradientShift {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+            .animate-text-glow {
+                animation: textGlow 3s ease-in-out infinite alternate;
+            }
+            @keyframes textGlow {
+                0% { text-shadow: 0 0 10px rgba(124, 58, 237, 0.5); }
+                100% { text-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 30px rgba(139, 92, 246, 0.6); }
+            }
+            .animate-fade-in-up {
+                animation: fadeInUp 0.8s ease-out forwards;
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            @keyframes fadeInUp {
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .animate-spin-slow {
+                animation: spinSlow 20s linear infinite;
+            }
+            @keyframes spinSlow {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .animate-scale-on-hover {
+                transition: transform 0.3s ease;
+            }
+            .animate-scale-on-hover:hover {
+                transform: scale(1.03);
+            }
+            .animate-slide-in {
+                animation: slideIn 1s ease-out forwards;
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            @keyframes slideIn {
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            .animate-slide-in-right {
+                animation: slideInRight 1s ease-out forwards;
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            @keyframes slideInRight {
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            .animate-blur-in {
+                animation: blurIn 1s ease-out forwards;
+                opacity: 0;
+                filter: blur(10px);
+            }
+            @keyframes blurIn {
+                to {
+                    opacity: 1;
+                    filter: blur(0px);
+                }
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .animate-ripple {
+                animation: ripple 0.6s ease-out forwards;
+            }
+            @keyframes ripple {
+                to {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+            .cursor-follower {
+                transition: transform 0.1s ease;
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.1), 0 10px 10px -5px rgba(139, 92, 246, 0.04);
+            }
+        }
+    </style>
+</head>
+<body class="bg-indigo-950 text-white min-h-screen overflow-x-hidden">
+    <!-- 导航栏 - 固定在顶部，带登录按钮 -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-indigo-900/80 backdrop-blur-md border-b border-indigo-800 transition-all duration-500">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- 左侧Logo/标题 -->
+            <div class="flex items-center gap-3 animate-float">
+                <div class="relative w-8 h-8 animate-spin-slow">
+                    <i class="fa-solid fa-star text-2xl text-violet-400 absolute inset-0 transform -rotate-45 animate-pulse-slow"></i>
+                    <i class="fa-solid fa-star text-xl text-indigo-300 absolute inset-0 transform rotate-12 animate-pulse-slow" style="animation-delay: 1s;"></i>
+                </div>
+                <span class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400 animate-text-glow">星辰AIGC</span>
+            </div>
+            
+            <!-- 中间导航链接 -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="index.html" class="text-indigo-300 hover:text-violet-400 transition-colors duration-300 relative group">
+                    首页
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-violet-400 to-indigo-400 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="tutorials.html" class="text-indigo-300 hover:text-violet-400 transition-colors duration-300 relative group">
+                    教程
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-violet-400 to-indigo-400 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="tools.html" class="text-violet-400 hover:text-violet-300 transition-colors duration-300 relative group">
+                    工具
+                    <span class="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-violet-400 to-indigo-400 transition-all duration-300"></span>
+                </a>
+                <a href="about.html" class="text-indigo-300 hover:text-violet-400 transition-colors duration-300 relative group">
+                    关于
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-violet-400 to-indigo-400 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </div>
+            
+            <!-- 右侧登录按钮 -->
+            <div class="flex items-center gap-4">
+                <button id="loginBtn" class="px-5 py-2 rounded-md bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 transition-all duration-300 flex items-center gap-2 animate-gradient-shift cursor-pointer animate-scale-on-hover">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>登录</span>
+                </button>
+                <!-- 移动端菜单按钮 -->
+                <button class="md:hidden text-indigo-300 hover:text-violet-400">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 - 带动态背景图 -->
+    <main class="relative min-h-screen pt-16">
+        <!-- 动态背景图层 -->
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <img 
+                src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/69d583b355254a77b47331089194c71b.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=20260204185838B5697FA1D9D0BD028028&rrcfp=8a172a1a&x-expires=1770807519&x-signature=kbNMaoM12%2B%2FYsCoLqGU458REhWQ%3D" 
+                alt="背景图" 
+                class="w-full h-full object-cover animate-slow-zoom"
+            >
+            <!-- 渐变遮罩层 - 增强文字可读性 -->
+            <div class="absolute inset-0 bg-gradient-overlay"></div>
+        </div>
+
+        <!-- 内容层 -->
+        <div class="relative z-10 container mx-auto px-4 py-20 md:py-32 flex flex-col items-center justify-center min-h-screen">
+            <!-- 主标题区域 -->
+            <div class="text-center max-w-4xl mb-16 animate-fade-in-up animate-blur-in">
+                <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                    主流 <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400 animate-text-glow">AIGC工具</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-indigo-200 mb-8">
+                    精选的人工智能生成内容工具，助你释放创意潜能
+                </p>
+            </div>
+
+            <!-- 工具展示区 -->
+            <div class="w-full max-w-6xl animate-fade-in-up">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- 工具卡片1 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500 to-blue-500 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-robot text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">ChatGPT</h3>
+                        <p class="text-indigo-300 mb-8">OpenAI的强大语言模型，支持多轮对话和内容生成，为你提供智能助手服务</p>
+                        <a href="https://chat.openai.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片2 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-palette text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">Midjourney</h3>
+                        <p class="text-indigo-300 mb-8">领先的AI图像生成工具，创造高质量艺术作品，开启创意无限可能</p>
+                        <a href="https://www.midjourney.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片3 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-image-portrait text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">DALL-E</h3>
+                        <p class="text-indigo-300 mb-8">OpenAI的图像生成模型，根据文字描述创建图像，将想象变为现实</p>
+                        <a href="https://openai.com/dall-e-3" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-500 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片4 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-seashell text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">海螺</h3>
+                        <p class="text-indigo-300 mb-8">国内AI对话助手，提供智能问答、内容创作等多种服务</p>
+                        <a href="https://www.conchai.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片5 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-magic text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">可灵</h3>
+                        <p class="text-indigo-300 mb-8">智能AI助手，支持多场景对话和任务执行</p>
+                        <a href="https://www.kelingai.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片6 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-moon text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">即梦</h3>
+                        <p class="text-indigo-300 mb-8">专注于创意内容生成的AI工具，激发你的想象力</p>
+                        <a href="https://www.dreamai.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片7 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-brain text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">Gemini</h3>
+                        <p class="text-indigo-300 mb-8">Google的多模态AI模型，支持文本、图像、音频等多种输入</p>
+                        <a href="https://gemini.google.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片8 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-600 to-blue-600 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-video text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">Sora</h3>
+                        <p class="text-indigo-300 mb-8">OpenAI的文本到视频生成模型，创建高质量视频内容</p>
+                        <a href="https://openai.com/sora" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                    
+                    <!-- 工具卡片9 -->
+                    <div class="bg-gradient-to-br from-indigo-900/80 to-violet-900/80 backdrop-blur-sm rounded-2xl p-8 border border-indigo-800/50 hover:border-violet-500/50 transition-all duration-500 transform hover:-translate-y-4 hover:shadow-2xl hover:shadow-violet-500/15 hover:bg-gradient-to-br from-indigo-800/90 to-violet-800/90 animate-scale-on-hover">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center mb-8">
+                            <i class="fa-solid fa-robot text-3xl text-white animate-pulse-slow"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">豆包</h3>
+                        <p class="text-indigo-300 mb-8">字节跳动的AI对话助手，提供智能问答、创意生成等服务</p>
+                        <a href="https://www.doubao.com" target="_blank" class="inline-block px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300 text-sm group">
+                            <span class="flex items-center gap-2">
+                                访问官网
+                                <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 登录弹窗 -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div class="bg-gradient-to-br from-indigo-900/95 to-violet-900/95 backdrop-blur-md rounded-2xl p-8 max-w-md w-full mx-4 border border-indigo-800/50 animate-fade-in-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">
+                    登录星辰AIGC
+                </h2>
+                <button id="closeLoginBtn" class="text-indigo-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-indigo-300 mb-2">邮箱/手机号</label>
+                    <input type="text" class="w-full px-4 py-2 rounded-md bg-indigo-800/50 border border-indigo-700/50 text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-indigo-300 mb-2">密码</label>
+                    <input type="password" class="w-full px-4 py-2 rounded-md bg-indigo-800/50 border border-indigo-700/50 text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50">
+                </div>
+                <button class="w-full py-3 rounded-md bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 transition-all duration-300 animate-gradient-shift">
+                    登录
+                </button>
+                <div class="text-center text-indigo-400 text-sm">
+                    <p>还没有账号？<a href="#" class="text-violet-400 hover:text-violet-300">立即注册</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-indigo-950 border-t border-indigo-900 py-6">
+        <div class="container mx-auto px-4 text-center text-indigo-400 text-sm">
+            <p>© 2025 星辰AIGC. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 登录弹窗功能
+        const loginModal = document.getElementById('loginModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const closeLoginBtn = document.getElementById('closeLoginBtn');
+        
+        // 打开登录弹窗
+        loginBtn.addEventListener('click', function() {
+            loginModal.classList.remove('hidden');
+            loginModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        // 关闭登录弹窗
+        closeLoginBtn.addEventListener('click', function() {
+            loginModal.classList.add('hidden');
+            loginModal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        });
+        
+        // 点击弹窗外部关闭弹窗
+        loginModal.addEventListener('click', function(e) {
+            if (e.target === loginModal) {
+                loginModal.classList.add('hidden');
+                loginModal.classList.remove('flex');
+                document.body.style.overflow = 'auto';
+            }
+        });
+        
+        // 添加滚动触发的动画
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.animate-fade-in-up, .animate-slide-in, .animate-slide-in-right');
+            elements.forEach(element => {
+                const rect = element.getBoundingClientRect();
+                const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+                if (rect.top <= windowHeight * 0.85) {
+                    element.style.animationPlayState = 'running';
+                }
+            });
+        }
+        
+        // 初始化滚动动画
+        window.addEventListener('scroll', handleScrollAnimations);
+        window.addEventListener('load', handleScrollAnimations);
+    </script>
+</body>
+</html>
